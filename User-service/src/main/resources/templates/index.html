@@ -1,0 +1,1056 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoltGrid - Dashboard</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+    --gold:#e8bd5b;
+    --gold-light:#ffe8ae;
+    --gold-dark:#a77a25;
+    --bg:#090a0d;
+    --sidebar:#101116;
+    --panel:#15161c;
+    --panel2:#1c1d24;
+    --border:#302a1e;
+    --text:#f4f1e9;
+    --muted:#9999a3;
+    --green:#53d68b;
+    --red:#ff7474;
+}
+
+body{
+    margin:0;
+    font-family:Inter,"Segoe UI",sans-serif;
+    background:
+        radial-gradient(ellipse at 75% 0%,#72501e25,transparent 35%),
+        var(--bg);
+    color:var(--text);
+    min-height:100vh;
+}
+
+/* TOP HEADER */
+
+header{
+    height:76px;
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    z-index:10;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 32px;
+    background:#111217;
+    border-bottom:1px solid var(--border);
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:13px;
+}
+
+.logo{
+    width:42px;
+    height:42px;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    background:linear-gradient(135deg,#ffe6a0,#d5a139,#95651b);
+    color:#171106;
+    font-size:24px;
+    font-weight:900;
+}
+
+.brand-name{
+    font-size:23px;
+    font-weight:800;
+    color:var(--gold-light);
+    letter-spacing:.5px;
+}
+
+.brand-sub{
+    color:var(--muted);
+    font-size:10px;
+    letter-spacing:2px;
+    margin-top:3px;
+}
+
+.header-right{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:#c8c5bc;
+    font-size:12px;
+}
+
+.live-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 10px #53d68b;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    position:fixed;
+    top:76px;
+    left:0;
+    bottom:0;
+    width:245px;
+    padding:28px 17px;
+    background:var(--sidebar);
+    border-right:1px solid var(--border);
+    z-index:5;
+}
+
+.nav-label{
+    color:#777781;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:2px;
+    padding:0 13px;
+    margin:4px 0 17px;
+}
+
+.sidebar a{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    padding:14px 15px;
+    margin-bottom:7px;
+    border-radius:10px;
+    color:#a5a5ae;
+    text-decoration:none;
+    font-size:13px;
+    transition:.2s;
+    border:1px solid transparent;
+}
+
+.sidebar a:hover{
+    background:#242128;
+    color:var(--gold-light);
+}
+
+.sidebar a.on{
+    background:linear-gradient(110deg,#3c301d,#292217);
+    border-color:#715627;
+    color:var(--gold-light);
+    font-weight:700;
+}
+
+.nav-icon{
+    width:22px;
+    text-align:center;
+    font-size:17px;
+}
+
+.sidebar-bottom{
+    position:absolute;
+    left:17px;
+    right:17px;
+    bottom:22px;
+    padding:16px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:#19191e;
+}
+
+.sidebar-bottom strong{
+    display:block;
+    color:var(--gold-light);
+    font-size:12px;
+    margin-bottom:6px;
+}
+
+.sidebar-bottom span{
+    font-size:11px;
+    color:var(--muted);
+}
+
+/* MAIN CONTENT */
+
+main{
+    margin-left:245px;
+    padding:108px 34px 35px;
+    max-width:1800px;
+}
+
+.page-heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:27px;
+}
+
+.breadcrumb{
+    font-size:11px;
+    color:var(--muted);
+    margin-bottom:9px;
+}
+
+.breadcrumb span{
+    color:var(--gold);
+}
+
+h1{
+    font-size:29px;
+    margin:0;
+    color:var(--gold-light);
+    letter-spacing:.2px;
+}
+
+.subtitle{
+    color:var(--muted);
+    font-size:13px;
+    margin:8px 0 0;
+}
+
+.page-badge{
+    padding:10px 15px;
+    background:#292217;
+    border:1px solid #66502b;
+    color:var(--gold-light);
+    border-radius:9px;
+    font-size:11px;
+    font-weight:700;
+}
+
+/* STATISTICS */
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:18px;
+    margin-bottom:25px;
+}
+
+.stat-card{
+    background:linear-gradient(145deg,#1a1b21,#111217);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:21px 23px;
+    position:relative;
+    overflow:hidden;
+    min-height:125px;
+}
+
+.stat-card:after{
+    content:"";
+    position:absolute;
+    right:-28px;
+    bottom:-48px;
+    width:115px;
+    height:115px;
+    border-radius:50%;
+    background:#d6a43a12;
+}
+
+.stat-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.stat-label{
+    color:var(--muted);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1px;
+}
+
+.stat-icon{
+    width:36px;
+    height:36px;
+    display:grid;
+    place-items:center;
+    background:#3b301e;
+    color:var(--gold-light);
+    border-radius:10px;
+    font-size:17px;
+}
+
+.stat-card strong{
+    display:block;
+    color:var(--gold-light);
+    font-size:29px;
+    margin-top:13px;
+    overflow-wrap:anywhere;
+}
+
+/* DASHBOARD PANELS */
+
+.box{
+    background:linear-gradient(145deg,#18191f,#111217);
+    border:1px solid var(--border);
+    border-radius:15px;
+    overflow:hidden;
+    margin-bottom:22px;
+}
+
+.panel-header{
+    padding:20px 22px;
+    border-bottom:1px solid #302c24;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.panel-header h2{
+    margin:0;
+    color:var(--gold-light);
+    font-size:16px;
+}
+
+.panel-header p{
+    color:var(--muted);
+    margin:6px 0 0;
+    font-size:11px;
+}
+
+.panel-body{
+    padding:20px;
+}
+
+/* TABLE */
+
+.table-wrap{
+    width:100%;
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:620px;
+}
+
+th{
+    background:#292319;
+    color:var(--gold-light);
+    text-align:left;
+    font-size:10px;
+    letter-spacing:.7px;
+    text-transform:uppercase;
+    padding:15px 12px;
+}
+
+td{
+    padding:15px 12px;
+    border-bottom:1px solid #292a30;
+    color:#d5d3cd;
+    font-size:12px;
+    white-space:nowrap;
+}
+
+tbody tr{
+    transition:.2s;
+}
+
+tbody tr:hover{
+    background:#ffffff08;
+}
+
+tbody tr:last-child td{
+    border-bottom:0;
+}
+
+.empty{
+    padding:30px!important;
+    color:var(--muted);
+    text-align:center;
+    white-space:normal;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1150px){
+
+    main{
+        padding-left:25px;
+        padding-right:25px;
+    }
+
+    .stats{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:850px){
+
+    .sidebar{
+        width:190px;
+    }
+
+    main{
+        margin-left:190px;
+        padding-left:20px;
+        padding-right:20px;
+    }
+}
+
+@media(max-width:600px){
+
+    header{
+        height:67px;
+        padding:0 16px;
+    }
+
+    .brand-name{
+        font-size:19px;
+    }
+
+    .brand-sub{
+        font-size:8px;
+    }
+
+    .header-right{
+        font-size:10px;
+    }
+
+    .sidebar{
+        position:fixed;
+        top:67px;
+        left:0;
+        right:0;
+        bottom:auto;
+        width:100%;
+        height:auto;
+        padding:9px;
+        display:flex;
+        gap:5px;
+        overflow-x:auto;
+        border-right:0;
+        border-bottom:1px solid var(--border);
+    }
+
+    .nav-label,.sidebar-bottom{
+        display:none;
+    }
+
+    .sidebar a{
+        flex-shrink:0;
+        padding:10px 12px;
+        margin:0;
+        font-size:11px;
+        gap:7px;
+    }
+
+    .nav-icon{
+        font-size:14px;
+        width:auto;
+    }
+
+    main{
+        margin-left:0;
+        padding:150px 13px 25px;
+    }
+
+    h1{
+        font-size:23px;
+    }
+
+    .stats{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:12px;
+    }
+
+    .stat-card{
+        min-height:105px;
+        padding:16px;
+    }
+
+    .stat-card strong{
+        font-size:25px;
+    }
+
+    .panel-body{
+        padding:13px;
+    }
+
+    .panel-header{
+        padding:16px;
+    }
+
+    .box{
+        margin-bottom:16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOP HEADER -->
+
+<header>
+    <div class="brand">
+        <div class="logo">✦</div>
+        <div>
+            <div class="brand-name">VoltGrid</div>
+            <div class="brand-sub">EV CHARGING NETWORK</div>
+        </div>
+    </div>
+
+    <div class="header-right">
+        <span class="live-dot"></span>
+        Network Management
+    </div>
+</header>
+
+<!-- SIDEBAR -->
+
+<nav class="sidebar">
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <a class="on" href="http://localhost:9091/">
+        <span class="nav-icon">▦</span> Dashboard
+    </a>
+
+    <a href="http://localhost:9091/user">
+        <span class="nav-icon">♙</span> Users
+    </a>
+
+    <a href="http://localhost:9093/station">
+        <span class="nav-icon">⚡</span> Stations
+    </a>
+
+    <a href="http://localhost:9092/vehicle">
+        <span class="nav-icon">▣</span> Vehicles
+    </a>
+
+    <a href="http://localhost:9094/booking">
+        <span class="nav-icon">▤</span> Slot Booking
+    </a>
+
+    <a href="http://localhost:9095/session">
+        <span class="nav-icon">◷</span> Charging Session
+    </a>
+
+    <a href="http://localhost:9096/billing">
+        <span class="nav-icon">₹</span> Billing
+    </a>
+
+    <a href="http://localhost:9097/feedback">
+        <span class="nav-icon">☆</span> Feedback
+    </a>
+
+    <div class="sidebar-bottom">
+        <strong>✦ VoltGrid Network</strong>
+        <span>EV Infrastructure Management</span>
+    </div>
+
+</nav>
+
+<!-- MAIN CONTENT -->
+
+<main>
+
+    <div class="page-heading">
+        <div>
+            <div class="breadcrumb">Dashboard / <span>Overview</span></div>
+
+            <h1>Dashboard</h1>
+
+            <p class="subtitle">
+                Monitor your EV charging network, services and business performance.
+            </p>
+        </div>
+
+        <div class="page-badge">NETWORK OVERVIEW</div>
+    </div>
+
+    <!-- STATISTICS -->
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">TOTAL USERS</span>
+                <span class="stat-icon">♙</span>
+            </div>
+            <strong id="usersCount">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">TOTAL STATIONS</span>
+                <span class="stat-icon">⚡</span>
+            </div>
+            <strong id="stationsCount">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">TODAY'S BOOKINGS</span>
+                <span class="stat-icon">▤</span>
+            </div>
+            <strong id="todayCount">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">TOTAL REVENUE</span>
+                <span class="stat-icon">₹</span>
+            </div>
+            <strong id="revenueCount">₹0</strong>
+        </div>
+
+    </section>
+
+    <!-- ALL USERS -->
+
+    <div class="box">
+        <div class="panel-header">
+            <div>
+                <h2>All Users</h2>
+                <p>Registered users across the VoltGrid network.</p>
+            </div>
+            <span class="page-badge">USER RECORDS</span>
+        </div>
+
+        <div class="panel-body">
+            <div class="table-wrap">
+                <table>
+                    <thead id="usersHead"></thead>
+                    <tbody id="usersBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALL STATIONS -->
+
+    <div class="box">
+        <div class="panel-header">
+            <div>
+                <h2>All Stations</h2>
+                <p>Charging station information and network availability.</p>
+            </div>
+            <span class="page-badge">STATION RECORDS</span>
+        </div>
+
+        <div class="panel-body">
+            <div class="table-wrap">
+                <table>
+                    <thead id="stationsHead"></thead>
+                    <tbody id="stationsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALL VEHICLES -->
+
+    <div class="box">
+        <div class="panel-header">
+            <div>
+                <h2>All Vehicles</h2>
+                <p>Registered electric vehicle information.</p>
+            </div>
+            <span class="page-badge">VEHICLE RECORDS</span>
+        </div>
+
+        <div class="panel-body">
+            <div class="table-wrap">
+                <table>
+                    <thead id="vehiclesHead"></thead>
+                    <tbody id="vehiclesBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALL BOOKINGS -->
+
+    <div class="box">
+        <div class="panel-header">
+            <div>
+                <h2>All Bookings</h2>
+                <p>Customer slot booking records.</p>
+            </div>
+            <span class="page-badge">BOOKING RECORDS</span>
+        </div>
+
+        <div class="panel-body">
+            <div class="table-wrap">
+                <table>
+                    <thead id="bookingsHead"></thead>
+                    <tbody id="bookingsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALL CHARGING SESSIONS -->
+
+    <div class="box">
+        <div class="panel-header">
+            <div>
+                <h2>All Charging Sessions</h2>
+                <p>Charging session activity and energy consumption.</p>
+            </div>
+            <span class="page-badge">SESSION RECORDS</span>
+        </div>
+
+        <div class="panel-body">
+            <div class="table-wrap">
+                <table>
+                    <thead id="sessionsHead"></thead>
+                    <tbody id="sessionsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALL BILLING RECORDS -->
+
+    <div class="box">
+        <div class="panel-header">
+            <div>
+                <h2>All Billing Records</h2>
+                <p>Payment details and billing transactions.</p>
+            </div>
+            <span class="page-badge">BILLING RECORDS</span>
+        </div>
+
+        <div class="panel-body">
+            <div class="table-wrap">
+                <table>
+                    <thead id="billingsHead"></thead>
+                    <tbody id="billingsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALL FEEDBACK RECORDS -->
+
+    <div class="box">
+        <div class="panel-header">
+            <div>
+                <h2>All Feedback Records</h2>
+                <p>Customer ratings, comments and feedback details.</p>
+            </div>
+            <span class="page-badge">FEEDBACK RECORDS</span>
+        </div>
+
+        <div class="panel-body">
+            <div class="table-wrap">
+                <table>
+                    <thead id="feedbacksHead"></thead>
+                    <tbody id="feedbacksBody">
+                        <tr>
+                            <td colspan="7" class="empty">
+                                Loading feedback records...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script>
+
+// All Microservice APIs
+
+const services = {
+
+    users: {
+        url: "http://localhost:9091/users",
+        head: "usersHead",
+        body: "usersBody",
+        fields: ["id", "fullname", "email", "mobile", "city"]
+    },
+
+    stations: {
+        url: "http://localhost:9093/stations",
+        head: "stationsHead",
+        body: "stationsBody",
+        fields: ["id", "stationName", "location", "chargerType", "powerRatingKw", "ratePerUnit", "status"]
+    },
+
+    vehicles: {
+        url: "http://localhost:9092/vehicles",
+        head: "vehiclesHead",
+        body: "vehiclesBody",
+        fields: ["id", "userid", "vehicleModel", "registrationNumber", "batteryCapacityKwh", "connectorType"]
+    },
+
+    bookings: {
+        url: "http://localhost:9094/slotbookings",
+        head: "bookingsHead",
+        body: "bookingsBody",
+        fields: ["id", "userid", "vehicleid", "stationid", "bookingDate", "timeSlot", "bookingStatus"]
+    },
+
+    sessions: {
+        url: "http://localhost:9095/chargingsessions",
+        head: "sessionsHead",
+        body: "sessionsBody",
+        fields: ["id", "bookingid", "vehicleid", "stationid", "unitsConsumed", "durationMinutes", "sessionStatus"]
+    },
+
+    billings: {
+        url: "http://localhost:9096/billings",
+        head: "billingsHead",
+        body: "billingsBody",
+        fields: ["id", "userid", "sessionid", "totalAmount", "paymentMode", "billingDate", "paymentStatus"]
+    },
+
+    // FEEDBACK API
+    // Fields match the FeedBack entity
+
+    feedbacks: {
+        url: "http://localhost:9097/feedbacks",
+        head: "feedbacksHead",
+        body: "feedbacksBody",
+        fields: [
+            "id",
+            "customerId",
+            "tripId",
+            "bookingId",
+            "ratingScore",
+            "comments",
+            "feedbackDate"
+        ]
+    }
+
+};
+
+
+// Create Table Headings and Rows
+
+function displayRecords(config, records) {
+
+    const head = document.getElementById(config.head);
+    const body = document.getElementById(config.body);
+
+    head.replaceChildren();
+    body.replaceChildren();
+
+    const headerRow = document.createElement("tr");
+
+    config.fields.forEach(field => {
+
+        const th = document.createElement("th");
+        th.textContent = field;
+
+        headerRow.appendChild(th);
+
+    });
+
+    head.appendChild(headerRow);
+
+    if (records.length === 0) {
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = config.fields.length;
+        cell.className = "empty";
+        cell.textContent = "No records found.";
+
+        row.appendChild(cell);
+        body.appendChild(row);
+
+        return;
+    }
+
+    records.forEach(record => {
+
+        const row = document.createElement("tr");
+
+        config.fields.forEach(field => {
+
+            const td = document.createElement("td");
+
+            const value = record[field];
+
+            td.textContent =
+                value === null || value === undefined
+                    ? ""
+                    : String(value);
+
+            row.appendChild(td);
+
+        });
+
+        body.appendChild(row);
+
+    });
+
+}
+
+
+// Fetch Records from Microservices
+
+async function fetchRecords(config) {
+
+    try {
+
+        const response = await fetch(config.url);
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const records = await response.json();
+
+        if (!Array.isArray(records)) {
+            throw new Error("Invalid API response. Expected a JSON array.");
+        }
+
+        // Feedback API response for debugging
+        if (config.body === "feedbacksBody") {
+            console.log("Feedback API Response:", records);
+        }
+
+        displayRecords(config, records);
+
+        return records;
+
+    }
+
+    catch (error) {
+
+        const body = document.getElementById(config.body);
+
+        body.replaceChildren();
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = config.fields.length;
+        cell.className = "empty";
+
+        cell.textContent =
+            "Unable to load records: " + error.message;
+
+        row.appendChild(cell);
+        body.appendChild(row);
+
+        console.error(config.url, error);
+
+        return null;
+
+    }
+
+}
+
+
+// Load Dashboard Statistics
+
+async function loadDashboard() {
+
+    const results = await Promise.all(
+
+        Object.entries(services).map(async ([name, config]) => {
+
+            return [name, await fetchRecords(config)];
+
+        })
+
+    );
+
+    const data = Object.fromEntries(results);
+
+
+    // Total Users
+
+    document.getElementById("usersCount").textContent =
+        data.users?.length ?? "Unavailable";
+
+
+    // Total Stations
+
+    document.getElementById("stationsCount").textContent =
+        data.stations?.length ?? "Unavailable";
+
+
+    // Today's Bookings
+
+    const bookings = data.bookings;
+
+    if (bookings !== null) {
+
+        const now = new Date();
+
+        const today =
+            now.getFullYear() + "-" +
+            String(now.getMonth() + 1).padStart(2, "0") + "-" +
+            String(now.getDate()).padStart(2, "0");
+
+        const todayBookings = bookings.filter(
+            booking => String(booking.bookingDate).substring(0, 10) === today
+        );
+
+        document.getElementById("todayCount").textContent =
+            todayBookings.length;
+
+    }
+
+    else {
+
+        document.getElementById("todayCount").textContent =
+            "Unavailable";
+
+    }
+
+
+    // Total Revenue
+
+    if (data.billings !== null) {
+
+        const revenue = data.billings.reduce(
+
+            (sum, bill) => {
+
+                return sum + (Number(bill.totalAmount) || 0);
+
+            },
+
+            0
+
+        );
+
+        document.getElementById("revenueCount").textContent =
+            "₹" + revenue.toLocaleString("en-IN");
+
+    }
+
+    else {
+
+        document.getElementById("revenueCount").textContent =
+            "Unavailable";
+
+    }
+
+}
+
+
+// Load Dashboard When Page Opens
+
+document.addEventListener("DOMContentLoaded", loadDashboard);
+
+</script>
+
+</body>
+</html>

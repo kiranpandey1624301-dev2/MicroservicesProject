@@ -1,0 +1,1209 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoltGrid | Vehicle Management</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+    --gold:#e8bd5b;
+    --gold-light:#ffe8ae;
+    --gold-dark:#a77a25;
+    --bg:#090a0d;
+    --sidebar:#101116;
+    --panel:#15161c;
+    --panel2:#1c1d24;
+    --border:#302a1e;
+    --text:#f4f1e9;
+    --muted:#9999a3;
+    --green:#53d68b;
+    --red:#ff7474;
+}
+
+body{
+    margin:0;
+    font-family:Inter,"Segoe UI",sans-serif;
+    background:
+        radial-gradient(ellipse at 75% 0%,#72501e25,transparent 35%),
+        var(--bg);
+    color:var(--text);
+    min-height:100vh;
+}
+
+/* TOP HEADER */
+
+header{
+    height:76px;
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    z-index:10;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 32px;
+    background:#111217;
+    border-bottom:1px solid var(--border);
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:13px;
+}
+
+.logo{
+    width:42px;
+    height:42px;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    background:linear-gradient(135deg,#ffe6a0,#d5a139,#95651b);
+    color:#171106;
+    font-size:24px;
+    font-weight:900;
+}
+
+.brand-name{
+    font-size:23px;
+    font-weight:800;
+    color:var(--gold-light);
+    letter-spacing:.5px;
+}
+
+.brand-sub{
+    color:var(--muted);
+    font-size:10px;
+    letter-spacing:2px;
+    margin-top:3px;
+}
+
+.header-right{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:#c8c5bc;
+    font-size:12px;
+}
+
+.live-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 10px #53d68b;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    position:fixed;
+    top:76px;
+    left:0;
+    bottom:0;
+    width:245px;
+    padding:28px 17px;
+    background:var(--sidebar);
+    border-right:1px solid var(--border);
+    z-index:5;
+}
+
+.nav-label{
+    color:#777781;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:2px;
+    padding:0 13px;
+    margin:4px 0 17px;
+}
+
+.sidebar a{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    padding:14px 15px;
+    margin-bottom:7px;
+    border-radius:10px;
+    color:#a5a5ae;
+    text-decoration:none;
+    font-size:13px;
+    transition:.2s;
+    border:1px solid transparent;
+}
+
+.sidebar a:hover{
+    background:#242128;
+    color:var(--gold-light);
+}
+
+.sidebar a.on{
+    background:linear-gradient(110deg,#3c301d,#292217);
+    border-color:#715627;
+    color:var(--gold-light);
+    font-weight:700;
+}
+
+.nav-icon{
+    width:22px;
+    text-align:center;
+    font-size:17px;
+}
+
+.sidebar-bottom{
+    position:absolute;
+    left:17px;
+    right:17px;
+    bottom:22px;
+    padding:16px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:#19191e;
+}
+
+.sidebar-bottom strong{
+    display:block;
+    color:var(--gold-light);
+    font-size:12px;
+    margin-bottom:6px;
+}
+
+.sidebar-bottom span{
+    font-size:11px;
+    color:var(--muted);
+}
+
+/* MAIN CONTENT */
+
+main{
+    margin-left:245px;
+    padding:108px 34px 35px;
+    max-width:1800px;
+}
+
+.page-heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:27px;
+}
+
+.breadcrumb{
+    font-size:11px;
+    color:var(--muted);
+    margin-bottom:9px;
+}
+
+.breadcrumb span{
+    color:var(--gold);
+}
+
+h1{
+    font-size:29px;
+    margin:0;
+    color:var(--gold-light);
+    letter-spacing:.2px;
+}
+
+.subtitle{
+    color:var(--muted);
+    font-size:13px;
+    margin:8px 0 0;
+}
+
+.page-badge{
+    padding:10px 15px;
+    background:#292217;
+    border:1px solid #66502b;
+    color:var(--gold-light);
+    border-radius:9px;
+    font-size:11px;
+    font-weight:700;
+}
+
+/* MESSAGE */
+
+#msg{
+    min-height:18px;
+    margin:0 0 14px;
+    color:var(--gold-light);
+    font-size:12px;
+}
+
+/* STATISTICS */
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:18px;
+    margin-bottom:25px;
+}
+
+.stat-card{
+    background:linear-gradient(145deg,#1a1b21,#111217);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:21px 23px;
+    position:relative;
+    overflow:hidden;
+    min-height:125px;
+}
+
+.stat-card:after{
+    content:"";
+    position:absolute;
+    right:-28px;
+    bottom:-48px;
+    width:115px;
+    height:115px;
+    border-radius:50%;
+    background:#d6a43a12;
+}
+
+.stat-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.stat-label{
+    color:var(--muted);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1px;
+}
+
+.stat-icon{
+    width:36px;
+    height:36px;
+    display:grid;
+    place-items:center;
+    background:#3b301e;
+    color:var(--gold-light);
+    border-radius:10px;
+    font-size:17px;
+}
+
+.stat-card strong{
+    display:block;
+    color:var(--gold-light);
+    font-size:32px;
+    margin-top:13px;
+}
+
+/* CONTENT GRID */
+
+.content-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1.8fr) minmax(290px,.85fr);
+    gap:20px;
+    align-items:start;
+}
+
+.panel{
+    background:linear-gradient(145deg,#18191f,#111217);
+    border:1px solid var(--border);
+    border-radius:15px;
+    overflow:hidden;
+}
+
+.panel-header{
+    padding:20px 22px;
+    border-bottom:1px solid #302c24;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.panel-header h2{
+    margin:0;
+    color:var(--gold-light);
+    font-size:16px;
+}
+
+.panel-header p{
+    color:var(--muted);
+    margin:6px 0 0;
+    font-size:11px;
+}
+
+.panel-body{
+    padding:20px;
+}
+
+/* SEARCH */
+
+.search-box{
+    display:flex;
+    gap:9px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+}
+
+.search-box input{
+    width:240px;
+    max-width:100%;
+    margin:0;
+}
+
+.search-btn{
+    padding:10px 15px;
+    border:0;
+    border-radius:7px;
+    cursor:pointer;
+    background:linear-gradient(120deg,#f7dfa0,#d4a43a);
+    color:#171106;
+    font-size:11px;
+    font-weight:800;
+}
+
+.show-btn{
+    padding:10px 15px;
+    border:1px solid #715627;
+    border-radius:7px;
+    cursor:pointer;
+    background:#292217;
+    color:var(--gold-light);
+    font-size:11px;
+    font-weight:800;
+}
+
+/* TABLE */
+
+.table-wrap{
+    width:100%;
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:750px;
+}
+
+th{
+    background:#292319;
+    color:var(--gold-light);
+    text-align:left;
+    font-size:10px;
+    letter-spacing:.7px;
+    text-transform:uppercase;
+    padding:15px 12px;
+}
+
+td{
+    padding:15px 12px;
+    border-bottom:1px solid #292a30;
+    color:#d5d3cd;
+    font-size:12px;
+    white-space:nowrap;
+}
+
+tbody tr{
+    transition:.2s;
+}
+
+tbody tr:hover{
+    background:#ffffff08;
+}
+
+td button{
+    padding:8px 12px;
+    border:0;
+    border-radius:7px;
+    cursor:pointer;
+    background:linear-gradient(120deg,#f7dfa0,#d4a43a);
+    color:#171106;
+    font-weight:800;
+    font-size:10px;
+}
+
+td button.del{
+    background:#461d20;
+    color:#ffaaaa;
+    border:1px solid #733236;
+}
+
+.tag{
+    display:inline-block;
+    padding:6px 10px;
+    border-radius:20px;
+    background:#392b17;
+    color:#f3c66b;
+    font-size:10px;
+    font-weight:800;
+}
+
+#emptyMessage{
+    color:var(--muted);
+    font-size:12px;
+    margin:14px 0 0;
+}
+
+/* FORM */
+
+.form-panel{
+    position:sticky;
+    top:96px;
+}
+
+.form-heading{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.form-icon{
+    width:39px;
+    height:39px;
+    border-radius:10px;
+    display:grid;
+    place-items:center;
+    background:#3a2e1c;
+    color:var(--gold-light);
+    font-size:19px;
+}
+
+.form-heading h2{
+    margin:0;
+    color:var(--gold-light);
+    font-size:16px;
+}
+
+.form-heading p{
+    margin:5px 0 0;
+    font-size:11px;
+    color:var(--muted);
+}
+
+label{
+    display:block;
+    margin-bottom:16px;
+    color:#c9c5bb;
+    font-size:11px;
+    font-weight:700;
+}
+
+input,select{
+    width:100%;
+    margin-top:8px;
+    padding:12px 13px;
+    background:#0c0d11;
+    color:#eee;
+    border:1px solid #39352c;
+    border-radius:8px;
+    outline:none;
+    font-size:12px;
+    transition:.2s;
+}
+
+input:focus,select:focus{
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px #d6a63a18;
+}
+
+select option{
+    background:#17181d;
+}
+
+.form-actions{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+}
+
+.primary-btn,.secondary-btn{
+    flex:1;
+    padding:12px 14px;
+    border:0;
+    border-radius:8px;
+    font-size:11px;
+    font-weight:800;
+    transition:.2s;
+}
+
+.primary-btn{
+    background:linear-gradient(120deg,#f7dfa0,#d4a43a,#aa791f);
+    color:#171106;
+}
+
+.secondary-btn{
+    background:#3c2022;
+    color:#ffaaaa;
+    border:1px solid #71383c;
+}
+
+.primary-btn:hover,.secondary-btn:hover{
+    filter:brightness(1.12);
+    transform:translateY(-1px);
+}
+
+button{
+    cursor:pointer;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1150px){
+    .content-grid{
+        grid-template-columns:1fr;
+    }
+
+    .form-panel{
+        position:static;
+    }
+}
+
+@media(max-width:850px){
+    .sidebar{
+        width:190px;
+    }
+
+    main{
+        margin-left:190px;
+        padding-left:20px;
+        padding-right:20px;
+    }
+
+    .stats{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:600px){
+    header{
+        height:67px;
+        padding:0 16px;
+    }
+
+    .brand-name{
+        font-size:19px;
+    }
+
+    .brand-sub{
+        font-size:8px;
+    }
+
+    .header-right{
+        font-size:10px;
+    }
+
+    .sidebar{
+        position:fixed;
+        top:67px;
+        left:0;
+        right:0;
+        bottom:auto;
+        width:100%;
+        height:auto;
+        padding:9px;
+        display:flex;
+        gap:5px;
+        overflow-x:auto;
+        border-right:0;
+        border-bottom:1px solid var(--border);
+    }
+
+    .nav-label,.sidebar-bottom{
+        display:none;
+    }
+
+    .sidebar a{
+        flex-shrink:0;
+        padding:10px 12px;
+        margin:0;
+        font-size:11px;
+        gap:7px;
+    }
+
+    .nav-icon{
+        font-size:14px;
+        width:auto;
+    }
+
+    main{
+        margin-left:0;
+        padding:150px 13px 25px;
+    }
+
+    h1{
+        font-size:23px;
+    }
+
+    .stats{
+        grid-template-columns:1fr;
+        gap:12px;
+    }
+
+    .stat-card{
+        min-height:105px;
+    }
+
+    .panel-body{
+        padding:13px;
+    }
+
+    .panel-header{
+        padding:16px;
+    }
+
+    .search-box input{
+        width:100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOP HEADER -->
+<header>
+    <div class="brand">
+        <div class="logo">✦</div>
+        <div>
+            <div class="brand-name">VoltGrid</div>
+            <div class="brand-sub">EV CHARGING NETWORK</div>
+        </div>
+    </div>
+
+    <div class="header-right">
+        <span class="live-dot"></span>
+        Network Management
+    </div>
+</header>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <a href="http://localhost:9091/">
+        <span class="nav-icon">▦</span> Dashboard
+    </a>
+
+    <a href="http://localhost:9091/user">
+        <span class="nav-icon">♙</span> Users
+    </a>
+
+    <a href="http://localhost:9093/station">
+        <span class="nav-icon">⚡</span> Stations
+    </a>
+
+    <a class="on" href="http://localhost:9092/vehicle">
+        <span class="nav-icon">▣</span> Vehicles
+    </a>
+
+    <a href="http://localhost:9094/booking">
+        <span class="nav-icon">▤</span> Slot Booking
+    </a>
+
+    <a href="http://localhost:9095/session">
+        <span class="nav-icon">◷</span> Charging Session
+    </a>
+
+    <a href="http://localhost:9096/billing">
+        <span class="nav-icon">₹</span> Billing
+    </a>
+
+    <a href="http://localhost:9097/feedback">
+        <span class="nav-icon">☆</span> Feedback
+    </a>
+
+    <div class="sidebar-bottom">
+        <strong>✦ VoltGrid Network</strong>
+        <span>EV Infrastructure Management</span>
+    </div>
+
+</nav>
+
+<!-- MAIN -->
+<main>
+
+    <div class="page-heading">
+        <div>
+            <div class="breadcrumb">Dashboard / <span>Vehicles</span></div>
+            <h1>Vehicle Management</h1>
+            <p class="subtitle">
+                Manage registered EVs and their charging connector information.
+            </p>
+        </div>
+
+        <div class="page-badge">▣ VEHICLE MANAGEMENT</div>
+    </div>
+
+    <p id="msg"></p>
+
+    <!-- STATISTICS -->
+    <section class="stats">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">TOTAL VEHICLES</span>
+                <span class="stat-icon">▣</span>
+            </div>
+            <strong id="totalVehicles">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">CCS2 VEHICLES</span>
+                <span class="stat-icon">⚡</span>
+            </div>
+            <strong id="ccs2Count">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">TYPE 2 VEHICLES</span>
+                <span class="stat-icon">✓</span>
+            </div>
+            <strong id="type2Count">0</strong>
+        </div>
+
+    </section>
+
+    <!-- TABLE + FORM -->
+    <section class="content-grid">
+
+        <!-- VEHICLE TABLE -->
+        <div class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h2>Vehicle Directory</h2>
+                    <p>View and manage all registered electric vehicles.</p>
+                </div>
+                <span class="page-badge">LIVE RECORDS</span>
+            </div>
+
+            <div class="panel-body">
+
+                <div class="search-box">
+                    <input type="number" id="searchId"
+                           placeholder="Search by Vehicle ID">
+
+                    <button type="button" class="search-btn"
+                            onclick="searchVehicle()">Search</button>
+
+                    <button type="button" class="show-btn"
+                            onclick="showAllVehicles()">Show All</button>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User ID</th>
+                                <th>Model</th>
+                                <th>Registration No.</th>
+                                <th>Battery kWh</th>
+                                <th>Connector</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="vehicleTable">
+                            <tr>
+                                <td colspan="7">Loading records...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p id="emptyMessage"></p>
+
+            </div>
+        </div>
+
+        <!-- ADD / UPDATE FORM -->
+        <div class="panel form-panel">
+
+            <div class="panel-header">
+                <div class="form-heading">
+                    <div class="form-icon">＋</div>
+                    <div>
+                        <h2>Add / Update Vehicle</h2>
+                        <p>Enter vehicle information.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-body">
+
+                <form id="vehicleForm">
+
+                    <input type="hidden" id="id">
+
+                    <label>
+                        User ID
+                        <input type="number" id="userid"
+                               placeholder="Enter user ID" required>
+                    </label>
+
+                    <label>
+                        Vehicle Model
+                        <input type="text" id="vehicleModel"
+                               placeholder="Enter vehicle model" required>
+                    </label>
+
+                    <label>
+                        Registration Number
+                        <input type="text" id="registrationNumber"
+                               placeholder="Enter registration number" required>
+                    </label>
+
+                    <label>
+                        Battery Capacity (kWh)
+                        <input type="number" step="any"
+                               id="batteryCapacityKwh"
+                               placeholder="Enter battery capacity" required>
+                    </label>
+
+                    <label>
+                        Connector Type
+                        <select id="connectorType" required>
+                            <option value="CCS2">CCS2</option>
+                            <option value="Type 2">Type 2</option>
+                            <option value="CHAdeMO">CHAdeMO</option>
+                        </select>
+                    </label>
+
+                    <div class="form-actions">
+                        <button type="submit" class="primary-btn">
+                            Save Vehicle
+                        </button>
+
+                        <button type="button"
+                                class="secondary-btn"
+                                onclick="resetForm()">
+                            Cancel
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+
+const API_URL = "http://localhost:9092/vehicles";
+
+let allVehicles = [];
+
+// MESSAGE
+function showMessage(message) {
+    document.getElementById("msg").textContent = message;
+}
+
+// LOAD ALL VEHICLES
+async function loadVehicles() {
+
+    try {
+
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+            throw new Error("Invalid vehicle API response");
+        }
+
+        allVehicles = data;
+
+        displayVehicles(allVehicles);
+        updateStats();
+
+    } catch (error) {
+
+        showMessage("Error: " + error.message);
+
+        document.getElementById("vehicleTable").innerHTML =
+            '<tr><td colspan="7">Unable to load vehicle records.</td></tr>';
+
+    }
+}
+
+// DISPLAY VEHICLES
+function displayVehicles(vehicles) {
+
+    const table = document.getElementById("vehicleTable");
+
+    table.replaceChildren();
+
+    document.getElementById("emptyMessage").textContent =
+        vehicles.length === 0 ? "No records yet." : "";
+
+    vehicles.forEach(vehicle => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            vehicle.id,
+            vehicle.userid,
+            vehicle.vehicleModel,
+            vehicle.registrationNumber,
+            vehicle.batteryCapacityKwh,
+            vehicle.connectorType
+        ];
+
+        values.forEach(value => {
+
+            const cell = document.createElement("td");
+            cell.textContent = value ?? "";
+            row.appendChild(cell);
+
+        });
+
+        const actionCell = document.createElement("td");
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.textContent = "Edit";
+
+        editButton.addEventListener("click", () => {
+            editVehicle(vehicle.id);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "del";
+        deleteButton.style.marginLeft = "6px";
+
+        deleteButton.addEventListener("click", () => {
+            deleteVehicle(vehicle.id);
+        });
+
+        actionCell.append(editButton, deleteButton);
+
+        row.appendChild(actionCell);
+        table.appendChild(row);
+
+    });
+
+}
+
+// UPDATE STATISTICS
+function updateStats() {
+
+    document.getElementById("totalVehicles").textContent =
+        allVehicles.length;
+
+    document.getElementById("ccs2Count").textContent =
+        allVehicles.filter(v => v.connectorType === "CCS2").length;
+
+    document.getElementById("type2Count").textContent =
+        allVehicles.filter(v => v.connectorType === "Type 2").length;
+
+}
+
+// SEARCH VEHICLE BY ID
+async function searchVehicle() {
+
+    const id = document.getElementById("searchId").value.trim();
+
+    if (!id) {
+        showMessage("Please enter Vehicle ID");
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            API_URL + "/" + encodeURIComponent(id)
+        );
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        const vehicle = await response.json();
+
+        displayVehicles([vehicle]);
+        showMessage("");
+
+    } catch (error) {
+
+        displayVehicles([]);
+        showMessage(error.message);
+
+    }
+
+}
+
+// SHOW ALL VEHICLES
+function showAllVehicles() {
+
+    document.getElementById("searchId").value = "";
+
+    displayVehicles(allVehicles);
+
+    showMessage("");
+
+}
+
+// EDIT VEHICLE
+async function editVehicle(id) {
+
+    try {
+
+        const response = await fetch(
+            API_URL + "/" + encodeURIComponent(id)
+        );
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        const vehicle = await response.json();
+
+        document.getElementById("id").value = vehicle.id;
+        document.getElementById("userid").value = vehicle.userid;
+        document.getElementById("vehicleModel").value = vehicle.vehicleModel;
+        document.getElementById("registrationNumber").value = vehicle.registrationNumber;
+        document.getElementById("batteryCapacityKwh").value = vehicle.batteryCapacityKwh;
+        document.getElementById("connectorType").value = vehicle.connectorType;
+
+        showMessage("Editing Vehicle ID: " + vehicle.id);
+
+        document.getElementById("vehicleForm").scrollIntoView({
+            behavior:"smooth",
+            block:"center"
+        });
+
+    } catch (error) {
+
+        showMessage(error.message);
+
+    }
+
+}
+
+// ADD / UPDATE VEHICLE
+document.getElementById("vehicleForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const id = document.getElementById("id").value;
+
+    const vehicle = {
+
+        userid: Number(document.getElementById("userid").value),
+
+        vehicleModel: document.getElementById("vehicleModel").value,
+
+        registrationNumber: document.getElementById("registrationNumber").value,
+
+        batteryCapacityKwh: Number(document.getElementById("batteryCapacityKwh").value),
+
+        connectorType: document.getElementById("connectorType").value
+
+    };
+
+    const url = id
+        ? API_URL + "/" + encodeURIComponent(id)
+        : API_URL;
+
+    const method = id ? "PUT" : "POST";
+
+    try {
+
+        const response = await fetch(url, {
+
+            method: method,
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(vehicle)
+
+        });
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        showMessage(
+            id ? "Vehicle updated successfully." : "Vehicle added successfully."
+        );
+
+        resetForm();
+
+        await loadVehicles();
+
+    } catch (error) {
+
+        showMessage(error.message);
+
+    }
+
+});
+
+// DELETE VEHICLE
+async function deleteVehicle(id) {
+
+    if (!confirm("Are you sure you want to delete this vehicle?")) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            API_URL + "/" + encodeURIComponent(id),
+            {
+                method: "DELETE"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        showMessage("Vehicle deleted successfully.");
+
+        resetForm();
+
+        await loadVehicles();
+
+    } catch (error) {
+
+        showMessage(error.message);
+
+    }
+
+}
+
+// RESET FORM
+function resetForm() {
+
+    document.getElementById("vehicleForm").reset();
+    document.getElementById("id").value = "";
+
+}
+
+// LOAD DATA
+document.addEventListener("DOMContentLoaded", loadVehicles);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoltGrid | Slot Booking</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+    --gold:#e8bd5b;
+    --gold-light:#ffe8ae;
+    --gold-dark:#a77a25;
+    --bg:#090a0d;
+    --sidebar:#101116;
+    --panel:#15161c;
+    --panel2:#1c1d24;
+    --border:#302a1e;
+    --text:#f4f1e9;
+    --muted:#9999a3;
+    --green:#53d68b;
+    --red:#ff7474;
+}
+
+body{
+    margin:0;
+    font-family:Inter,"Segoe UI",sans-serif;
+    color:var(--text);
+    background:
+        radial-gradient(ellipse at 75% 0%,#72501e25,transparent 35%),
+        var(--bg);
+    min-height:100vh;
+}
+
+/* HEADER */
+
+header{
+    height:76px;
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    z-index:10;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 32px;
+    background:#111217;
+    border-bottom:1px solid var(--border);
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:13px;
+}
+
+.logo{
+    width:42px;
+    height:42px;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    background:linear-gradient(135deg,#ffe6a0,#d5a139,#95651b);
+    color:#171106;
+    font-size:24px;
+    font-weight:900;
+}
+
+.brand-name{
+    font-size:23px;
+    font-weight:800;
+    color:var(--gold-light);
+}
+
+.brand-sub{
+    color:var(--muted);
+    font-size:10px;
+    letter-spacing:2px;
+    margin-top:3px;
+}
+
+.header-right{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:#c8c5bc;
+    font-size:12px;
+}
+
+.live-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 10px #53d68b;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    position:fixed;
+    top:76px;
+    left:0;
+    bottom:0;
+    width:245px;
+    padding:28px 17px;
+    background:var(--sidebar);
+    border-right:1px solid var(--border);
+    z-index:5;
+}
+
+.nav-label{
+    color:#777781;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:2px;
+    padding:0 13px;
+    margin:4px 0 17px;
+}
+
+.sidebar a{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    padding:14px 15px;
+    margin-bottom:7px;
+    border-radius:10px;
+    color:#a5a5ae;
+    text-decoration:none;
+    font-size:13px;
+    transition:.2s;
+    border:1px solid transparent;
+}
+
+.sidebar a:hover{
+    background:#242128;
+    color:var(--gold-light);
+}
+
+.sidebar a.on{
+    background:linear-gradient(110deg,#3c301d,#292217);
+    border-color:#715627;
+    color:var(--gold-light);
+    font-weight:700;
+}
+
+.nav-icon{
+    width:22px;
+    text-align:center;
+    font-size:17px;
+}
+
+.sidebar-bottom{
+    position:absolute;
+    left:17px;
+    right:17px;
+    bottom:22px;
+    padding:16px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:#19191e;
+}
+
+.sidebar-bottom strong{
+    display:block;
+    color:var(--gold-light);
+    font-size:12px;
+    margin-bottom:6px;
+}
+
+.sidebar-bottom span{
+    font-size:11px;
+    color:var(--muted);
+}
+
+/* MAIN */
+
+main{
+    margin-left:245px;
+    padding:108px 34px 35px;
+    max-width:1800px;
+}
+
+.page-heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.breadcrumb{
+    font-size:11px;
+    color:var(--muted);
+    margin-bottom:9px;
+}
+
+.breadcrumb span{
+    color:var(--gold);
+}
+
+h1{
+    font-size:29px;
+    margin:0;
+    color:var(--gold-light);
+}
+
+.subtitle{
+    color:var(--muted);
+    font-size:13px;
+    margin:8px 0 0;
+}
+
+.page-badge{
+    padding:10px 15px;
+    background:#292217;
+    border:1px solid #66502b;
+    color:var(--gold-light);
+    border-radius:9px;
+    font-size:11px;
+    font-weight:700;
+}
+
+/* MESSAGE */
+
+.message{
+    margin:0 0 17px;
+    padding:12px 15px;
+    border-radius:9px;
+    display:none;
+    background:#3a2a10;
+    color:#f5c76b;
+    border:1px solid #705326;
+    font-size:12px;
+}
+
+/* STATS */
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:18px;
+    margin-bottom:25px;
+}
+
+.card{
+    background:linear-gradient(145deg,#1a1b21,#111217);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:21px 23px;
+    position:relative;
+    overflow:hidden;
+    min-height:125px;
+}
+
+.card:after{
+    content:"";
+    position:absolute;
+    right:-28px;
+    bottom:-48px;
+    width:115px;
+    height:115px;
+    border-radius:50%;
+    background:#d6a43a12;
+}
+
+.stat-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.stat-label{
+    color:var(--muted);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1px;
+}
+
+.stat-icon{
+    width:36px;
+    height:36px;
+    display:grid;
+    place-items:center;
+    background:#3b301e;
+    color:var(--gold-light);
+    border-radius:10px;
+    font-size:17px;
+}
+
+.card strong{
+    display:block;
+    font-size:32px;
+    color:var(--gold-light);
+    margin-top:13px;
+}
+
+/* CONTENT */
+
+.content-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1.8fr) minmax(290px,.85fr);
+    gap:20px;
+    align-items:start;
+}
+
+.panel{
+    background:linear-gradient(145deg,#18191f,#111217);
+    border:1px solid var(--border);
+    border-radius:15px;
+    overflow:hidden;
+}
+
+.panel-header{
+    padding:20px 22px;
+    border-bottom:1px solid #302c24;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.panel-header h2{
+    margin:0;
+    color:var(--gold-light);
+    font-size:16px;
+}
+
+.panel-header p{
+    color:var(--muted);
+    margin:6px 0 0;
+    font-size:11px;
+}
+
+.panel-body{
+    padding:20px;
+}
+
+/* SEARCH */
+
+.search-box{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+    align-items:center;
+}
+
+.search-box input{
+    width:220px;
+    max-width:100%;
+    margin:0;
+}
+
+button{
+    cursor:pointer;
+    transition:.2s;
+    font-family:inherit;
+}
+
+.search-btn,.show-btn{
+    padding:11px 16px;
+    border:0;
+    border-radius:8px;
+    font-size:11px;
+    font-weight:800;
+}
+
+.search-btn{
+    background:linear-gradient(120deg,#f7dfa0,#d4a43a);
+    color:#171106;
+}
+
+.show-btn{
+    background:#292217;
+    color:var(--gold-light);
+    border:1px solid #66502b;
+}
+
+.search-btn:hover,.show-btn:hover{
+    filter:brightness(1.15);
+    transform:translateY(-1px);
+}
+
+/* TABLE */
+
+.table-wrap{
+    width:100%;
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:730px;
+}
+
+th{
+    color:var(--gold-light);
+    background:#292319;
+    text-align:left;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.7px;
+}
+
+th,td{
+    padding:14px 12px;
+    border-bottom:1px solid #292a30;
+    white-space:nowrap;
+}
+
+td{
+    color:#d5d3cd;
+    font-size:12px;
+}
+
+tbody tr:hover{
+    background:#ffffff08;
+}
+
+.tag{
+    display:inline-block;
+    padding:6px 10px;
+    border-radius:20px;
+    background:#392b17;
+    color:#f3c66b;
+    font-size:10px;
+    font-weight:800;
+}
+
+.ok{
+    background:#153323;
+    color:#83e5a6;
+}
+
+td button{
+    padding:8px 11px;
+    border:0;
+    border-radius:7px;
+    background:linear-gradient(120deg,#f7dfa0,#d4a43a);
+    color:#171106;
+    font-size:10px;
+    font-weight:800;
+    margin-right:4px;
+}
+
+.del{
+    background:#461d20;
+    color:#ffaaaa;
+    border:1px solid #733236;
+}
+
+td button:hover{
+    filter:brightness(1.15);
+}
+
+#emptyMessage{
+    color:var(--muted);
+    font-size:12px;
+    text-align:center;
+    padding:12px;
+}
+
+/* FORM */
+
+.form-panel{
+    position:sticky;
+    top:96px;
+}
+
+.form-heading{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.form-icon{
+    width:39px;
+    height:39px;
+    border-radius:10px;
+    display:grid;
+    place-items:center;
+    background:#3a2e1c;
+    color:var(--gold-light);
+    font-size:19px;
+}
+
+.form-heading h2{
+    margin:0;
+    color:var(--gold-light);
+    font-size:16px;
+}
+
+.form-heading p{
+    margin:5px 0 0;
+    font-size:11px;
+    color:var(--muted);
+}
+
+label{
+    display:block;
+    margin-bottom:16px;
+    color:#c9c5bb;
+    font-size:11px;
+    font-weight:700;
+}
+
+input,select{
+    width:100%;
+    margin-top:8px;
+    padding:12px 13px;
+    background:#0c0d11;
+    color:#eee;
+    border:1px solid #39352c;
+    border-radius:8px;
+    outline:none;
+    font-size:12px;
+    transition:.2s;
+}
+
+input:focus,select:focus{
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px #d6a63a18;
+}
+
+select option{
+    background:#17181d;
+}
+
+.form-actions{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+}
+
+.primary-btn,.secondary-btn{
+    flex:1;
+    padding:12px 14px;
+    border:0;
+    border-radius:8px;
+    font-size:11px;
+    font-weight:800;
+}
+
+.primary-btn{
+    background:linear-gradient(120deg,#f7dfa0,#d4a43a,#aa791f);
+    color:#171106;
+}
+
+.secondary-btn{
+    background:#3c2022;
+    color:#ffaaaa;
+    border:1px solid #71383c;
+}
+
+.primary-btn:hover,.secondary-btn:hover{
+    filter:brightness(1.12);
+    transform:translateY(-1px);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1150px){
+    .content-grid{
+        grid-template-columns:1fr;
+    }
+
+    .form-panel{
+        position:static;
+    }
+}
+
+@media(max-width:850px){
+    .sidebar{
+        width:190px;
+    }
+
+    main{
+        margin-left:190px;
+        padding-left:20px;
+        padding-right:20px;
+    }
+
+    .stats{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:600px){
+    header{
+        height:67px;
+        padding:0 16px;
+    }
+
+    .brand-name{
+        font-size:19px;
+    }
+
+    .brand-sub{
+        font-size:8px;
+    }
+
+    .header-right{
+        font-size:10px;
+    }
+
+    .sidebar{
+        position:fixed;
+        top:67px;
+        left:0;
+        right:0;
+        bottom:auto;
+        width:100%;
+        height:auto;
+        padding:9px;
+        display:flex;
+        gap:5px;
+        overflow-x:auto;
+        border-right:0;
+        border-bottom:1px solid var(--border);
+    }
+
+    .nav-label,.sidebar-bottom{
+        display:none;
+    }
+
+    .sidebar a{
+        flex-shrink:0;
+        padding:10px 12px;
+        margin:0;
+        font-size:11px;
+        gap:7px;
+    }
+
+    .nav-icon{
+        font-size:14px;
+        width:auto;
+    }
+
+    main{
+        margin-left:0;
+        padding:150px 13px 25px;
+    }
+
+    h1{
+        font-size:23px;
+    }
+
+    .stats{
+        grid-template-columns:1fr;
+        gap:12px;
+    }
+
+    .card{
+        min-height:105px;
+    }
+
+    .panel-body{
+        padding:13px;
+    }
+
+    .panel-header{
+        padding:16px;
+    }
+
+    .search-box input{
+        width:100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header>
+    <div class="brand">
+        <div class="logo">✦</div>
+        <div>
+            <div class="brand-name">VoltGrid</div>
+            <div class="brand-sub">EV CHARGING NETWORK</div>
+        </div>
+    </div>
+
+    <div class="header-right">
+        <span class="live-dot"></span>
+        Network Management
+    </div>
+</header>
+
+<!-- SIDEBAR -->
+
+<nav class="sidebar">
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <a href="http://localhost:9091/">
+        <span class="nav-icon">▦</span> Dashboard
+    </a>
+
+    <a href="http://localhost:9091/user">
+        <span class="nav-icon">♙</span> Users
+    </a>
+
+    <a href="http://localhost:9093/station">
+        <span class="nav-icon">⚡</span> Stations
+    </a>
+
+    <a href="http://localhost:9092/vehicle">
+        <span class="nav-icon">▣</span> Vehicles
+    </a>
+
+    <a class="on" href="http://localhost:9094/booking">
+        <span class="nav-icon">▤</span> Slot Booking
+    </a>
+
+    <a href="http://localhost:9095/session">
+        <span class="nav-icon">◷</span> Charging Session
+    </a>
+
+    <a href="http://localhost:9096/billing">
+        <span class="nav-icon">₹</span> Billing
+    </a>
+
+    <a href="http://localhost:9097/feedback">
+        <span class="nav-icon">☆</span> Feedback
+    </a>
+
+    <div class="sidebar-bottom">
+        <strong>✦ VoltGrid Network</strong>
+        <span>EV Infrastructure Management</span>
+    </div>
+
+</nav>
+
+<!-- MAIN CONTENT -->
+
+<main>
+
+    <div class="page-heading">
+        <div>
+            <div class="breadcrumb">Dashboard / <span>Slot Booking</span></div>
+            <h1>Slot Booking</h1>
+            <p class="subtitle">
+                Manage, track and organize EV charging slot reservations.
+            </p>
+        </div>
+
+        <div class="page-badge">▤ BOOKING MANAGEMENT</div>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <!-- STATISTICS -->
+
+    <section class="stats">
+
+        <div class="card">
+            <div class="stat-top">
+                <span class="stat-label">TOTAL BOOKINGS</span>
+                <span class="stat-icon">▤</span>
+            </div>
+            <strong id="totalCount">0</strong>
+        </div>
+
+        <div class="card">
+            <div class="stat-top">
+                <span class="stat-label">BOOKED</span>
+                <span class="stat-icon">✓</span>
+            </div>
+            <strong id="bookedCount">0</strong>
+        </div>
+
+        <div class="card">
+            <div class="stat-top">
+                <span class="stat-label">PENDING</span>
+                <span class="stat-icon">◷</span>
+            </div>
+            <strong id="pendingCount">0</strong>
+        </div>
+
+    </section>
+
+    <!-- TABLE AND FORM -->
+
+    <section class="content-grid">
+
+        <!-- BOOKING TABLE -->
+
+        <div class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h2>Booking Records</h2>
+                    <p>View and manage all charging slot reservations.</p>
+                </div>
+
+                <span class="page-badge">BOOKING DIRECTORY</span>
+            </div>
+
+            <div class="panel-body">
+
+                <div class="search-box">
+
+                    <input type="number"
+                           id="searchId"
+                           placeholder="Search Booking ID">
+
+                    <button type="button"
+                            class="search-btn"
+                            onclick="searchBooking()">
+                        Search
+                    </button>
+
+                    <button type="button"
+                            class="show-btn"
+                            onclick="loadBookings()">
+                        Show All
+                    </button>
+
+                </div>
+
+                <div class="table-wrap">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User ID</th>
+                                <th>Vehicle ID</th>
+                                <th>Station ID</th>
+                                <th>Time Slot</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="bookingTable">
+                            <tr>
+                                <td colspan="8">Loading records...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+                <p id="emptyMessage" style="display:none">
+                    No records yet.
+                </p>
+
+            </div>
+        </div>
+
+        <!-- BOOKING FORM -->
+
+        <div class="panel form-panel">
+
+            <div class="panel-header">
+
+                <div class="form-heading">
+                    <div class="form-icon">＋</div>
+
+                    <div>
+                        <h2 id="formTitle">Add Booking</h2>
+                        <p>Create or update a charging reservation.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="panel-body">
+
+                <form id="bookingForm">
+
+                    <input type="hidden" id="bookingId">
+
+                    <label>
+                        User ID
+                        <input type="number"
+                               id="userid"
+                               placeholder="Enter user ID"
+                               required
+                               min="1">
+                    </label>
+
+                    <label>
+                        Vehicle ID
+                        <input type="number"
+                               id="vehicleid"
+                               placeholder="Enter vehicle ID"
+                               required
+                               min="1">
+                    </label>
+
+                    <label>
+                        Station ID
+                        <input type="number"
+                               id="stationid"
+                               placeholder="Enter station ID"
+                               required
+                               min="1">
+                    </label>
+
+                    <label>
+                        Time Slot
+                        <input type="text"
+                               id="timeSlot"
+                               placeholder="Example: 10:00 AM - 11:00 AM"
+                               required>
+                    </label>
+
+                    <label>
+                        Booking Status
+                        <select id="bookingStatus" required>
+                            <option value="BOOKED">BOOKED</option>
+                            <option value="PENDING">PENDING</option>
+                            <option value="CANCELLED">CANCELLED</option>
+                        </select>
+                    </label>
+
+                    <div class="form-actions">
+
+                        <button type="submit" class="primary-btn">
+                            Save Booking
+                        </button>
+
+                        <button type="button"
+                                class="secondary-btn"
+                                onclick="resetForm()">
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+
+// REST API
+const API = "http://localhost:9094/slotbookings";
+
+let bookings = [];
+
+const table = document.getElementById("bookingTable");
+const message = document.getElementById("message");
+
+// SHOW MESSAGE
+function showMessage(text){
+
+    message.textContent = text;
+    message.style.display = "block";
+
+    setTimeout(() => {
+        message.style.display = "none";
+    },4000);
+
+}
+
+// LOAD BOOKINGS
+async function loadBookings(){
+
+    try{
+
+        const response = await fetch(API);
+
+        if(!response.ok){
+            throw new Error(await response.text());
+        }
+
+        bookings = await response.json();
+
+        if(!Array.isArray(bookings)){
+            throw new Error("Invalid API response");
+        }
+
+        displayBookings(bookings);
+        updateStats(bookings);
+
+    }
+    catch(error){
+
+        table.innerHTML =
+            `<tr><td colspan="8">Error: ${escapeHTML(error.message)}</td></tr>`;
+
+        document.getElementById("emptyMessage").style.display = "none";
+
+        showMessage("Unable to load booking records.");
+
+    }
+
+}
+
+// DISPLAY BOOKINGS
+function displayBookings(data){
+
+    table.innerHTML = "";
+
+    document.getElementById("emptyMessage").style.display =
+        data.length === 0 ? "block" : "none";
+
+    if(data.length === 0){
+
+        table.innerHTML =
+            `<tr><td colspan="8">No records found.</td></tr>`;
+
+        return;
+    }
+
+    data.forEach(b => {
+
+        const tr = document.createElement("tr");
+
+        const statusClass =
+            ["BOOKED","COMPLETED","AVAILABLE","PAID"].includes(b.bookingStatus)
+            ? "ok" : "";
+
+        tr.innerHTML = `
+
+            <td>${escapeHTML(b.id)}</td>
+            <td>${escapeHTML(b.userid)}</td>
+            <td>${escapeHTML(b.vehicleid)}</td>
+            <td>${escapeHTML(b.stationid)}</td>
+            <td>${escapeHTML(b.timeSlot)}</td>
+
+            <td>
+                <span class="tag ${statusClass}">
+                    ${escapeHTML(b.bookingStatus)}
+                </span>
+            </td>
+
+            <td>${escapeHTML(b.bookingDate)}</td>
+
+            <td>
+                <button type="button"
+                        onclick="editBooking(${Number(b.id)})">
+                    Edit
+                </button>
+
+                <button type="button"
+                        class="del"
+                        onclick="deleteBooking(${Number(b.id)})">
+                    Delete
+                </button>
+            </td>
+
+        `;
+
+        table.appendChild(tr);
+
+    });
+
+}
+
+// UPDATE STATISTICS
+function updateStats(data){
+
+    document.getElementById("totalCount").textContent =
+        data.length;
+
+    document.getElementById("bookedCount").textContent =
+        data.filter(b => b.bookingStatus === "BOOKED").length;
+
+    document.getElementById("pendingCount").textContent =
+        data.filter(b => b.bookingStatus === "PENDING").length;
+
+}
+
+// SEARCH BOOKING
+async function searchBooking(){
+
+    const id = document.getElementById("searchId").value;
+
+    if(!id){
+        showMessage("Please enter Booking ID.");
+        return;
+    }
+
+    try{
+
+        const response = await fetch(`${API}/${id}`);
+
+        if(!response.ok){
+            throw new Error(await response.text());
+        }
+
+        const booking = await response.json();
+
+        displayBookings([booking]);
+
+    }
+    catch(error){
+
+        displayBookings([]);
+        showMessage("Booking ID not found.");
+
+    }
+
+}
+
+// EDIT BOOKING
+function editBooking(id){
+
+    const booking = bookings.find(b => Number(b.id) === id);
+
+    if(!booking){
+        showMessage("Booking record not found.");
+        return;
+    }
+
+    document.getElementById("bookingId").value = booking.id;
+
+    document.getElementById("userid").value = booking.userid;
+
+    document.getElementById("vehicleid").value = booking.vehicleid;
+
+    document.getElementById("stationid").value = booking.stationid;
+
+    document.getElementById("timeSlot").value = booking.timeSlot;
+
+    document.getElementById("bookingStatus").value = booking.bookingStatus;
+
+    document.getElementById("formTitle").textContent = "Update Booking";
+
+    window.scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
+
+}
+
+// ADD / UPDATE BOOKING
+document.getElementById("bookingForm")
+.addEventListener("submit",async function(e){
+
+    e.preventDefault();
+
+    const id = document.getElementById("bookingId").value;
+
+    const booking = {
+
+        userid:Number(document.getElementById("userid").value),
+
+        vehicleid:Number(document.getElementById("vehicleid").value),
+
+        stationid:Number(document.getElementById("stationid").value),
+
+        timeSlot:document.getElementById("timeSlot").value,
+
+        bookingStatus:document.getElementById("bookingStatus").value
+
+    };
+
+    try{
+
+        const response = await fetch(
+            id ? `${API}/${id}` : API,
+            {
+                method:id ? "PUT" : "POST",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body:JSON.stringify(booking)
+            }
+        );
+
+        if(!response.ok){
+            throw new Error(await response.text());
+        }
+
+        showMessage(
+            id
+            ? "Booking updated successfully."
+            : "Booking added successfully."
+        );
+
+        resetForm();
+
+        await loadBookings();
+
+    }
+    catch(error){
+
+        showMessage(error.message || "Unable to save booking.");
+
+    }
+
+});
+
+// DELETE BOOKING
+async function deleteBooking(id){
+
+    if(!confirm("Are you sure you want to delete this booking?")){
+        return;
+    }
+
+    try{
+
+        const response = await fetch(`${API}/${id}`,{
+            method:"DELETE"
+        });
+
+        if(!response.ok){
+            throw new Error(await response.text());
+        }
+
+        showMessage("Booking deleted successfully.");
+
+        await loadBookings();
+
+    }
+    catch(error){
+
+        showMessage(error.message || "Unable to delete booking.");
+
+    }
+
+}
+
+// RESET FORM
+function resetForm(){
+
+    document.getElementById("bookingForm").reset();
+
+    document.getElementById("bookingId").value = "";
+
+    document.getElementById("formTitle").textContent = "Add Booking";
+
+}
+
+// ESCAPE HTML
+function escapeHTML(value){
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+
+    })[char]);
+
+}
+
+// INITIAL LOAD
+loadBookings();
+
+</script>
+
+</body>
+</html>
